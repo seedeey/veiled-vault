@@ -1,0 +1,10 @@
+const assert=require("assert");
+const clamp=g=>Math.max(1,Math.min(100,g));
+const hint=(s,g)=>g===s?0:s>g?1:2;
+const dist=(s,g)=>Math.abs(s-clamp(g));
+assert.equal(clamp(0),1);assert.equal(clamp(999),100);
+assert.equal(hint(42,42),0);assert.equal(hint(42,10),1);assert.equal(hint(42,90),2);
+assert.equal(dist(42,40),2);
+const e=[["A",40],["B",44],["C",42]].map(([p,g])=>[p,dist(42,g)]);
+assert.equal(e.sort((a,b)=>a[1]-b[1])[0][0],"C");
+console.log("logic tests passed");

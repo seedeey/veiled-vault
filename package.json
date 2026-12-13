@@ -1,0 +1,1 @@
+{"devDependencies":{"@fhevm/hardhat-plugin":"^0.4.0","@fhevm/solidity":"^0.11.0","@nomicfoundation/hardhat-ethers":"^3.0.0","@zama-fhe/relayer-sdk":"latest","ethers":"^6.0.0","hardhat":"2.28.6"},"name":"veiled-vault","private":true,"scripts":{"compile":"hardhat compile","deploy:sepolia":"hardhat run scripts/deploy.js --network sepolia","test":"node test/logic.test.js"}}

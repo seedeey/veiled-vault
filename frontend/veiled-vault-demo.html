@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Veiled Vault, confidential closest-guess game</title>
+<style>body{font-family:system-ui;background:#0b0f1a;color:#eef;margin:0;padding:24px;max-width:760px;margin:auto}
+.card{background:#151c2e;border:1px solid #2a3550;border-radius:16px;padding:20px;margin:16px 0}
+button{background:#ffd60a;border:0;padding:12px 18px;border-radius:10px;font-weight:700;cursor:pointer}
+input{padding:12px;border-radius:10px;border:1px solid #445;width:120px;font-size:18px}
+small{color:#aab} .big{font-size:42px}</style></head><body>
+<h1>🔐 Veiled Vault</h1>
+<p>The vault number (1 to 100), your guess, your distance and your hint stay
+<b>encrypted on Sepolia</b> with Zama FHEVM. Nobody can read the number or copy
+the closest guess. Closest wins when the round reveals.</p>
+
+<div class="card"><h2>Play demo now, no wallet</h2>
+<p><small>Demo simulates the flow in this tab, it is not real FHE. Real
+confidentiality is the Solidity contract on Sepolia.</small></p>
+<button id="start">Start demo round</button>
+<p id="state">No round yet</p>
+<input id="guess" type="number" min="1" max="100" placeholder="1-100">
+<button id="seal">Seal guess</button> <button id="reveal">Reveal</button>
+<p class="big" id="out"></p></div>
+
+<div class="card"><h2>Sepolia mode</h2>
+<p>Contract: <code id="addr">set after deploy</code></p>
+<button id="connect">Connect MetaMask (Sepolia)</button>
+<button id="onStart">Start on-chain round (1h)</button>
+<input id="roundId" type="number" min="0" placeholder="round">
+<input id="onGuess" type="number" min="1" max="100" placeholder="1-100">
+<button id="onSeal">Seal encrypted guess on Sepolia</button>
+<p id="wallet"><small>Guess is encrypted in browser with Zama relayer SDK,
+only handle + proof go on chain.</small></p></div>
+<script>
+window.VEILED_VAULT_ADDRESS = "0xDffc82e4E12722c2D7D04EeA5E6fb849d9473BC6";
+window.SEPOLIA_RPC = "https://ethereum-sepolia-rpc.publicnode.com";
+</script>
+<script type="module">
+import {initSDK,createInstance,SepoliaConfig} from "https://cdn.jsdelivr.net/npm/@zama-fhe/relayer-sdk@0.4.1/web/+esm";
+import {BrowserProvider,Contract} from "https://cdn.jsdelivr.net/npm/ethers@6.13.4/+esm";
+const ABI=["function startRound(uint64) returns (uint256)","function sealGuess(uint256,bytes32,bytes)","function roundCount() view returns (uint256)","event RoundStarted(uint256 indexed roundId,uint64 deadline)"];
+const addr=window.VEILED_VAULT_ADDRESS;
+document.getElementById("addr").textContent=addr||"set after deploy in config.js";
+let signer,user;
+async function connect(){const p=new BrowserProvider(window.ethereum);await p.send("eth_requestAccounts",[]);
+ await window.ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0xaa36a7"}]});
+ signer=await p.getSigner();user=await signer.getAddress();
+ document.getElementById("wallet").textContent="Connected Sepolia: "+user;return signer;}
+document.getElementById("onStart").onclick=async()=>{try{if(!addr)throw Error("contract not deployed yet");
+ const c=new Contract(addr,ABI,await connect());const tx=await c.startRound(3600);
+ document.getElementById("wallet").textContent="Tx "+tx.hash;await tx.wait();
+ document.getElementById("wallet").textContent="Round started, tx "+tx.hash;}catch(e){alert(e.message)}};
+document.getElementById("onSeal").onclick=async()=>{try{if(!addr)throw Error("contract not deployed yet");
+ await connect();await initSDK();
+ const fhe=await createInstance({...SepoliaConfig,network:window.ethereum});
+ const guess=+document.getElementById("onGuess").value,round=+document.getElementById("roundId").value;
+ const enc=await fhe.createEncryptedInput(addr,user).add32(guess).encrypt();
+ const c=new Contract(addr,ABI,signer);const tx=await c.sealGuess(round,enc.handles[0],enc.inputProof);
+ document.getElementById("wallet").textContent="Sealed, tx "+tx.hash;await tx.wait();}catch(e){alert(e.message)}};
+</script>
+
+<script>
+let secret=null,myGuess=null;
+const $=id=>document.getElementById(id);
+$("start").onclick=()=>{secret=1+Math.floor(Math.random()*100);myGuess=null;
+ $("state").textContent="Round live. Vault number: 🔒 encrypted";$("out").textContent="";};
+$("seal").onclick=()=>{if(secret===null)return alert("Start a round first");
+ myGuess=Math.max(1,Math.min(100,+$("guess").value||0));
+ const hint=myGuess===secret?"Exact!":secret>myGuess?"Vault is higher ↑":"Vault is lower ↓";
+ $("out").textContent="Sealed 🔒 Private hint: "+hint;};
+$("reveal").onclick=()=>{if(secret===null||myGuess===null)return alert("Seal a guess first");
+ $("out").textContent=`Vault was ${secret}. Distance ${Math.abs(secret-myGuess)}.`;};
+$("connect").onclick=async()=>{if(!window.ethereum)return alert("Install MetaMask");
+ const a=await ethereum.request({method:"eth_requestAccounts"});
+ await ethereum.request({method:"wallet_switchEthereumChain",params:[{chainId:"0xaa36a7"}]});
+ $("wallet").textContent="Connected on Sepolia: "+a[0];};
+</script></body></html>

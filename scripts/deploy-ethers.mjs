@@ -1,0 +1,12 @@
+import fs from 'fs';
+import {ethers} from 'ethers';
+const wallet=JSON.parse(fs.readFileSync('/home/hatch/.zama-testnet-wallet.json','utf8'));
+const art=JSON.parse(fs.readFileSync(new URL('../artifacts/contracts/VeiledVault.sol/VeiledVault.json', import.meta.url),'utf8'));
+const provider=new ethers.JsonRpcProvider('https://ethereum-sepolia-rpc.publicnode.com');
+const signer=new ethers.Wallet(wallet.privateKey, provider);
+console.log('deployer', signer.address, 'bal', ethers.formatEther(await provider.getBalance(signer.address)));
+const f=new ethers.ContractFactory(art.abi, art.bytecode, signer);
+const c=await f.deploy();
+console.log('tx', c.deploymentTransaction().hash);
+await c.waitForDeployment();
+console.log('VeiledVault Sepolia:', await c.getAddress());
