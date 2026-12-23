@@ -80,7 +80,7 @@ def submit(pk, addr, ctx, hits):
         "gas": 60000, "gasPrice": gas_price, "nonce": nonce, "chainId": 57073,
     }
     signed = Account.sign_transaction(tx, pk)
-    tx_hash = rpc("eth_sendRawTransaction", [signed.raw_transaction.hex()])
+    tx_hash = rpc("eth_sendRawTransaction", ["0x" + signed.raw_transaction.hex()])
     print("BROADCAST", tx_hash, flush=True)
     for _ in range(60):
         receipt = rpc("eth_getTransactionReceipt", [tx_hash])
