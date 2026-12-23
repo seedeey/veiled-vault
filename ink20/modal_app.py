@@ -23,7 +23,8 @@ def http_json(url, payload=None):
     req = urllib.request.Request(
         url,
         data=json.dumps(payload).encode() if payload else None,
-        headers={"content-type": "application/json"},
+        headers={"content-type": "application/json",
+                 "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36"},
     )
     with urllib.request.urlopen(req, timeout=20) as r:
         return json.load(r)
@@ -164,6 +165,14 @@ def mine_one(idx: int):
 @app.function(image=image, cpu=0.125, memory=256, timeout=300,
               schedule=modal.Period(minutes=1))
 def watcher():
+    try:
+        return _watcher()
+    except Exception as e:
+        print("watcher error", repr(e), flush=True)
+        return f"error {e!r}"
+
+
+def _watcher():
     if state.get("started"):
         return "already started"
     wallets = state.get("wallets")
