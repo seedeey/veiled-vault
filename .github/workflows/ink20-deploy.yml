@@ -1,0 +1,21 @@
+name: ink20-deploy
+on:
+  push:
+    paths:
+      - "ink20/**"
+      - ".github/workflows/ink20-deploy.yml"
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q modal eth-account
+      - run: modal deploy ink20/modal_app.py
+      - run: modal run ink20/modal_app.py
