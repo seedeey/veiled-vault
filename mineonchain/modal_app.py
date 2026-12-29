@@ -8,7 +8,7 @@ image = (
     modal.Image.debian_slim(python_version="3.12")
     .apt_install("gcc", "ca-certificates")
     .add_local_dir("mineonchain/native", remote_path="/opt/native", copy=True)
-    .run_commands("gcc -O3 -march=native -o /opt/miner /opt/native/miner.c -lpthread")
+    .run_commands("gcc -O3 -march=x86-64-v2 -o /opt/miner /opt/native/miner.c -lpthread")
 )
 
 EGGS = [970, 979]
