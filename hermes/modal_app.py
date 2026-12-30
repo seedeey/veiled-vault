@@ -26,7 +26,7 @@ async def http_proxy(request):
  async with httpx.AsyncClient(follow_redirects=False,timeout=120) as c:
   r=await c.request(request.method,'http://127.0.0.1:9120/'+request.path_params['path'],params=request.query_params,headers=headers,content=body)
   headers=[(k.decode('latin-1'),v.decode('latin-1')) for k,v in r.headers.raw if k.decode('latin-1').lower() not in ('content-length','transfer-encoding','connection','content-encoding')]
-  return Response(r.content,status_code=r.status_code,headers=headers)
+  return Response(r.content,status_code=r.status_code,raw_headers=[(k.encode('latin-1'),v.encode('latin-1')) for k,v in headers])
 async def ws_proxy(ws):
  setup();await ws.accept();headers={k:v for k,v in ws.headers.items() if k.lower() not in ('host','connection','upgrade','sec-websocket-key','sec-websocket-version','sec-websocket-extensions')}
  url='ws://127.0.0.1:9120/'+ws.path_params['path']+('?'+ws.url.query if ws.url.query else '')
