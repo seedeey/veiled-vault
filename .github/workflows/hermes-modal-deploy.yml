@@ -14,7 +14,7 @@ jobs:
         with: {python-version: '3.12'}
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
-      - run: pip install modal
+      - run: pip install modal httpx websockets starlette
       - name: Connect FreeAI
         run: |
           curl -fsSL https://www.freeai.com/freeai-connect.mjs -o /tmp/freeai-connect.mjs
