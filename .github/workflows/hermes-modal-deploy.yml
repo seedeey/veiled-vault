@@ -18,7 +18,7 @@ jobs:
       - name: Connect FreeAI
         run: |
           curl -fsSL https://www.freeai.com/freeai-connect.mjs -o /tmp/freeai-connect.mjs
-          node /tmp/freeai-connect.mjs
+          timeout 90 node /tmp/freeai-connect.mjs || test -s ~/.freeai-connect/token
       - name: Deploy Hermes
         run: |
           export FREEAI_API_KEY="$(cat ~/.freeai-connect/token)"
