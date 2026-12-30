@@ -30,9 +30,9 @@ async def http_proxy(request):
   resp.raw_headers=[(k.encode('latin-1'),v.encode('latin-1')) for k,v in headers]
   return resp
 async def ws_proxy(ws):
- setup();await ws.accept();headers={k:v for k,v in ws.headers.items() if k.lower() not in ('host','connection','upgrade','sec-websocket-key','sec-websocket-version','sec-websocket-extensions')}
+ setup();await ws.accept(subprotocol=(ws.scope.get('subprotocols') or [None])[0]);headers={k:v for k,v in ws.headers.items() if k.lower() not in ('host','connection','upgrade','sec-websocket-key','sec-websocket-version','sec-websocket-extensions')}
  url='ws://127.0.0.1:9120/'+ws.path_params['path']+('?'+ws.url.query if ws.url.query else '')
- async with websockets.connect(url,additional_headers=headers,max_size=None) as up:
+ async with websockets.connect(url,additional_headers=headers,max_size=None,subprotocols=ws.scope.get('subprotocols') or None) as up:
   async def a():
    try:
     while True:await up.send(await ws.receive_text())
