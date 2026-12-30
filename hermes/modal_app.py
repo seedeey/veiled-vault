@@ -5,7 +5,7 @@ from starlette.responses import Response
 from starlette.routing import Route, WebSocketRoute
 from starlette.websockets import WebSocketDisconnect
 app=modal.App('hermes-agent')
-image=modal.Image.from_registry('nousresearch/hermes-agent:v1.1.2').dockerfile_commands(['ENTRYPOINT []','CMD []','RUN pip install -q starlette httpx websockets'])
+image=modal.Image.from_registry('nousresearch/hermes-agent:v1.1.2').dockerfile_commands(['ENTRYPOINT []','CMD []','RUN python3 -m ensurepip --upgrade && python3 -m pip install -q starlette httpx websockets'])
 secret=modal.Secret.from_dict({'FREEAI_API_KEY':os.environ.get('FREEAI_API_KEY',''),'HERMES_DASHBOARD_PASSWORD':os.environ.get('HERMES_DASHBOARD_PASSWORD','')})
 started=False
 def setup():
