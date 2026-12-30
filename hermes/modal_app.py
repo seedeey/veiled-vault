@@ -1,7 +1,7 @@
 import os, subprocess, modal
 app=modal.App('hermes-agent')
 image=modal.Image.from_registry('nousresearch/hermes-agent:v1.1.2').dockerfile_commands(['ENTRYPOINT []','CMD []'])
-volume=modal.Volume.from_name('hermes-home',create_if_missing=True)
+volume=modal.Volume.from_name('hermes-home2',create_if_missing=True)
 secret=modal.Secret.from_dict({k:os.environ[k] for k in ('FREEAI_API_KEY','HERMES_DASHBOARD_PASSWORD') if os.environ.get(k)})
 @app.function(image=image,volumes={'/mnt/hermes':volume},secrets=[secret],cpu=1,memory=2048,min_containers=0,scaledown_window=300,timeout=86400,max_containers=1)
 @modal.web_server(9120,startup_timeout=180)
