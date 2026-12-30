@@ -1,5 +1,10 @@
 name: hermes-modal-deploy
-on: [workflow_dispatch]
+on:
+  workflow_dispatch:
+    inputs:
+      dashboard_password:
+        description: Hermes dashboard password
+        required: true
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -7,10 +12,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
       - run: pip install modal
-      - run: modal deploy hermes/modal_app.py
+      - name: Connect FreeAI
+        run: |
+          curl -fsSL https://www.freeai.com/freeai-connect.mjs -o /tmp/freeai-connect.mjs
+          node /tmp/freeai-connect.mjs
+      - name: Deploy Hermes
+        run: |
+          export FREEAI_API_KEY="$(cat ~/.freeai-connect/token)"
+          echo "::add-mask::$FREEAI_API_KEY"
+          modal deploy hermes/modal_app.py
         env:
           MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
           MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
-          FREEAI_API_KEY: ${{ secrets.FREEAI_API_KEY }}
-          HERMES_DASHBOARD_PASSWORD: ${{ secrets.HERMES_DASHBOARD_PASSWORD }}
+          HERMES_DASHBOARD_PASSWORD: ${{ inputs.dashboard_password }}
